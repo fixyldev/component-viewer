@@ -39,7 +39,7 @@ public class CopyToast implements Toast {
     private final int secondRowColor;
     private final int textLeftMargin;
 
-    private Toast.Visibility wantedVisibility = Toast.Visibility.HIDE;
+    private Toast.Visibility wantedVisibility = Toast.Visibility.SHOW;
 
     public CopyToast(final CopyToast.Type type, final @NullPermitted ItemStack itemStack) {
         this.toastType = type;

@@ -34,7 +34,7 @@ public class EnumOptionToast<E extends Enum<E> & OptionEnum> implements Toast {
 
     private long totalDuration = DURATION;
     private boolean shouldResetTimer = false;
-    private Toast.Visibility wantedVisibility = Toast.Visibility.HIDE;
+    private Toast.Visibility wantedVisibility = Toast.Visibility.SHOW;
 
     public EnumOptionToast(final EnumOption<E> option, final @NullPermitted String translationKey) {
         this.option = option;
