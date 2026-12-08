@@ -3,9 +3,9 @@ package dev.fixyl.componentviewer.control.notification;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.toasts.Toast;
 import net.minecraft.client.gui.components.toasts.ToastManager;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.resources.Identifier;
@@ -39,9 +39,9 @@ public class CopyToast implements Toast {
     private final int secondRowColor;
     private final int textLeftMargin;
 
-    private Toast.Visibility wantedVisibility;
+    private Toast.Visibility wantedVisibility = Toast.Visibility.HIDE;
 
-    public CopyToast(CopyToast.Type type, @NullPermitted ItemStack itemStack) {
+    public CopyToast(final CopyToast.Type type, final @NullPermitted ItemStack itemStack) {
         this.toastType = type;
         this.itemStack = itemStack;
 
@@ -56,11 +56,9 @@ public class CopyToast implements Toast {
         }
 
         this.textLeftMargin = (itemStack == null) ? TEXT_LEFT_MARGIN : TEXT_LEFT_MARGIN_WITH_ITEM;
-
-        this.wantedVisibility = Toast.Visibility.SHOW;
     }
 
-    public CopyToast(CopyToast.Type type) {
+    public CopyToast(final CopyToast.Type type) {
         this(type, null);
     }
 
@@ -70,16 +68,16 @@ public class CopyToast implements Toast {
     }
 
     @Override
-    public void update(ToastManager toastManager, long fullyVisibleForMs) {
+    public void update(final ToastManager toastManager, final long fullyVisibleForMs) {
         double actualDuration = DURATION * toastManager.getNotificationDisplayTimeMultiplier();
 
         this.wantedVisibility = (fullyVisibleForMs >= actualDuration) ? Toast.Visibility.HIDE : Toast.Visibility.SHOW;
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, Font font, long fullyVisibleForMs) {
+    public void extractRenderState(final GuiGraphicsExtractor graphics, final Font font, final long fullyVisibleForMs) {
         graphics.blitSprite(
-            RenderPipelines.GUI_TEXTURED,
+            GuiPipeline.TEXTURED,
             BACKGROUND_SPRITE,
             0,
             0,
@@ -128,13 +126,13 @@ public class CopyToast implements Toast {
         private final String translationKey;
         private final boolean success;
 
-        private Type(String translationKey, boolean success) {
+        private Type(final String translationKey, final boolean success) {
             this.translationKey = translationKey;
             this.success = success;
         }
     }
 
-    public static CopyToast dispatch(CopyToast.Type type, @NullPermitted ItemStack itemStack) {
+    public static CopyToast dispatch(final CopyToast.Type type, final @NullPermitted ItemStack itemStack) {
         CopyToast toast = new CopyToast(type, itemStack);
 
         Minecraft.getInstance().gui.toastManager().addToast(toast);
@@ -142,7 +140,8 @@ public class CopyToast implements Toast {
         return toast;
     }
 
-    public static CopyToast dispatch(CopyToast.Type type) {
+    public static CopyToast dispatch(final CopyToast.Type type) {
         return CopyToast.dispatch(type, null);
     }
+
 }

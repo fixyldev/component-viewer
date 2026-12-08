@@ -5,9 +5,9 @@ import java.util.Objects;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.toasts.Toast;
 import net.minecraft.client.gui.components.toasts.ToastManager;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.resources.Identifier;
@@ -32,17 +32,13 @@ public class EnumOptionToast<E extends Enum<E> & OptionEnum> implements Toast {
     private final EnumOption<E> option;
     private final String translationKey;
 
-    private long totalDuration;
-    private boolean shouldResetTimer;
-    private Toast.Visibility wantedVisibility;
+    private long totalDuration = DURATION;
+    private boolean shouldResetTimer = false;
+    private Toast.Visibility wantedVisibility = Toast.Visibility.HIDE;
 
-    public EnumOptionToast(EnumOption<E> option, @NullPermitted String translationKey) {
+    public EnumOptionToast(final EnumOption<E> option, final @NullPermitted String translationKey) {
         this.option = option;
         this.translationKey = Objects.requireNonNullElse(translationKey, option.getTranslationKey());
-
-        this.totalDuration = DURATION;
-        this.shouldResetTimer = false;
-        this.wantedVisibility = Toast.Visibility.SHOW;
     }
 
     public void resetTimer() {
@@ -55,7 +51,7 @@ public class EnumOptionToast<E extends Enum<E> & OptionEnum> implements Toast {
     }
 
     @Override
-    public void update(ToastManager toastManager, long fullyVisibleForMs) {
+    public void update(final ToastManager toastManager, final long fullyVisibleForMs) {
         if (this.shouldResetTimer) {
             this.shouldResetTimer = false;
             this.totalDuration = fullyVisibleForMs + DURATION;
@@ -67,9 +63,9 @@ public class EnumOptionToast<E extends Enum<E> & OptionEnum> implements Toast {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, Font font, long fullyVisibleForMs) {
+    public void extractRenderState(final GuiGraphicsExtractor graphics, final Font font, final long fullyVisibleForMs) {
         graphics.blitSprite(
-            RenderPipelines.GUI_TEXTURED,
+            GuiPipeline.TEXTURED,
             BACKGROUND_SPRITE,
             0,
             0,
@@ -96,7 +92,7 @@ public class EnumOptionToast<E extends Enum<E> & OptionEnum> implements Toast {
         );
     }
 
-    public static <E extends Enum<E> & OptionEnum> EnumOptionToast<E> dispatch(EnumOption<E> option, @NullPermitted String translationKey) {
+    public static <E extends Enum<E> & OptionEnum> EnumOptionToast<E> dispatch(final EnumOption<E> option, final @NullPermitted String translationKey) {
         EnumOptionToast<E> toast = new EnumOptionToast<>(option, translationKey);
 
         Minecraft.getInstance().gui.toastManager().addToast(toast);
@@ -104,7 +100,8 @@ public class EnumOptionToast<E extends Enum<E> & OptionEnum> implements Toast {
         return toast;
     }
 
-    public static <E extends Enum<E> & OptionEnum> EnumOptionToast<E> dispatch(EnumOption<E> option) {
+    public static <E extends Enum<E> & OptionEnum> EnumOptionToast<E> dispatch(final EnumOption<E> option) {
         return EnumOptionToast.dispatch(option, null);
     }
+
 }
