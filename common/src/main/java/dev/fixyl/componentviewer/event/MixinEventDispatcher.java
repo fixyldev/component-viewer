@@ -5,7 +5,7 @@ import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
 
-import dev.fixyl.componentviewer.control.Tooltip;
+import dev.fixyl.componentviewer.control.TooltipLines;
 import dev.fixyl.componentviewer.control.keyboard.Keyboard.Action;
 
 /**
@@ -15,10 +15,10 @@ import dev.fixyl.componentviewer.control.keyboard.Keyboard.Action;
 public interface MixinEventDispatcher {
 
     void invokeStartRenderEvent();
-    void invokeTooltipEvent(ItemStack itemStack, Tooltip tooltip);
-    InteractionResult invokeBundleTooltipImageEvent();
+    InteractionResult invokeTooltipEvent(ItemStack itemStack, TooltipLines tooltip);
     void invokeKeyInputEvent(KeyEvent keyEvent, Action action);
     void invokeButtonInputEvent(MouseButtonInfo mouseButtonInfo, Action action);
     InteractionResult invokeMouseScrollEvent(double xOffset, double yOffset);
     void invokeClearToastManagerEvent();
+
 }

@@ -20,17 +20,17 @@ import dev.fixyl.componentviewer.formatting.Formatter;
 import dev.fixyl.componentviewer.formatting.FormattingException;
 
 /**
- * A {@link Tooltip} is a wrapper around a {@link List} holding {@link Component} instances.
+ * A {@link TooltipLines} is a wrapper around a {@link List} holding {@link Component} instances.
  * The main purpose is to provide easy methods for altering a tooltip's content
  * without having raw access to the entire {@link List} instance.
  * <p>
- * So a {@link Tooltip} doesn't represent a "real" tooltip. All operations, no matter
+ * So a {@link TooltipLines} doesn't represent a "real" tooltip. All operations, no matter
  * how complex, operate on the {@link List} instance directly.
  * Therefore, any {@link List} implementation, not supporting operations like
  * {@code add}, {@code addAll}, {@code clear} and so on, will throw an
  * {@link UnsupportedOperationException} or similar, depending on the actual implementation.
  */
-public class Tooltip {
+public class TooltipLines {
 
     private static final Style HEADER_STYLE = Style.EMPTY.withColor(TextColor.GRAY);
 
@@ -66,12 +66,12 @@ public class Tooltip {
     private final List<Component> lines;
 
     /**
-     * Construct a new {@link Tooltip} instance using the provided {@link List}
+     * Construct a new {@link TooltipLines} instance using the provided {@link List}
      * of {@link Component} elements.
      *
      * @param lines the lines of the tooltip as a list of text components
      */
-    public Tooltip(List<Component> lines) {
+    public TooltipLines(final List<Component> lines) {
         this.lines = lines;
     }
 
@@ -99,7 +99,7 @@ public class Tooltip {
      *
      * @return the same tooltip instance
      */
-    public Tooltip clear() {
+    public TooltipLines clear() {
         this.lines.clear();
 
         return this;
@@ -110,7 +110,7 @@ public class Tooltip {
      *
      * @return the same tooltip instance
      */
-    public Tooltip addSpacer() {
+    public TooltipLines addSpacer() {
         this.lines.add(Component.empty());
 
         return this;
@@ -123,7 +123,7 @@ public class Tooltip {
      * @param args the arguments for potential placeholders
      * @return the same tooltip instance
      */
-    public Tooltip addHeader(String translationKey, Object... args) {
+    public TooltipLines addHeader(final String translationKey, final Object... args) {
         this.lines.add(Component.translatable(translationKey, args).withStyle(HEADER_STYLE));
 
         return this;
@@ -140,7 +140,7 @@ public class Tooltip {
      * @param showAmount whether the component amount is displayed in the header
      * @return the same tooltip instance
      */
-    public Tooltip addComponentSelection(HoveredItemStack hoveredItemStack, boolean hideSelectedComponent, boolean showAmount) {
+    public TooltipLines addComponentSelection(final HoveredItemStack hoveredItemStack, final boolean hideSelectedComponent, final boolean showAmount) {
         ItemStackComponents components = hoveredItemStack.getComponents();
         ComponentContext componentContext = hoveredItemStack.getComponentContext();
 
@@ -209,7 +209,7 @@ public class Tooltip {
      * @param coloredFormatting whether the formatter is instructed to format using colors
      * @return the same tooltip instance
      */
-    public <T> Tooltip addComponentValue(TypedDataComponent<T> component, Formatter formatter, int formattingIndentation, boolean coloredFormatting) {
+    public <T> TooltipLines addComponentValue(final TypedDataComponent<T> component, final Formatter formatter, final int formattingIndentation, final boolean coloredFormatting) {
         this.addHeader("componentviewer.tooltip.purpose.components.value");
 
         try {
@@ -237,7 +237,7 @@ public class Tooltip {
      * @param coloredFormatting whether the formatter is instructed to format using colors
      * @return the same tooltip instance
      */
-    public Tooltip addItemStack(ItemStack itemStack, Formatter formatter, int formattingIndentation, boolean coloredFormatting) {
+    public TooltipLines addItemStack(final ItemStack itemStack, final Formatter formatter, final int formattingIndentation, final boolean coloredFormatting) {
         this.addHeader("componentviewer.tooltip.purpose.item_stack");
 
         try {
@@ -252,4 +252,5 @@ public class Tooltip {
     private void addFormattingException() {
         this.lines.add(Component.literal(CONTENT_INDENTATION).append(Component.translatable("componentviewer.tooltip.formatting_exception").withStyle(ERROR_STYLE)));
     }
+
 }

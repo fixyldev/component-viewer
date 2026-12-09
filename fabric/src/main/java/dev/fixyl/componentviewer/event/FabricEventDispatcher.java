@@ -7,7 +7,7 @@ import net.minecraft.world.item.ItemStack;
 
 import dev.fixyl.componentviewer.control.Selection.CycleType;
 import dev.fixyl.componentviewer.control.keyboard.Keyboard.Action;
-import dev.fixyl.componentviewer.control.Tooltip;
+import dev.fixyl.componentviewer.control.TooltipLines;
 
 public class FabricEventDispatcher implements EventDispatcher {
 
@@ -17,13 +17,8 @@ public class FabricEventDispatcher implements EventDispatcher {
     }
 
     @Override
-    public void invokeTooltipEvent(ItemStack itemStack, Tooltip tooltip) {
-        MixinEvents.TOOLTIP_EVENT.invoker().onTooltip(itemStack, tooltip);
-    }
-
-    @Override
-    public InteractionResult invokeBundleTooltipImageEvent() {
-        return MixinEvents.BUNDLE_TOOLTIP_IMAGE_EVENT.invoker().onBundleTooltipImage();
+    public InteractionResult invokeTooltipEvent(ItemStack itemStack, TooltipLines tooltip) {
+        return MixinEvents.TOOLTIP_EVENT.invoker().onTooltip(itemStack, tooltip);
     }
 
     @Override

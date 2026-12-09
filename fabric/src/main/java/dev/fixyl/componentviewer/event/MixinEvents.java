@@ -8,7 +8,7 @@ import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.InteractionResult;
 
-import dev.fixyl.componentviewer.control.Tooltip;
+import dev.fixyl.componentviewer.control.TooltipLines;
 import dev.fixyl.componentviewer.control.keyboard.Keyboard.Action;
 
 public final class MixinEvents {
@@ -23,13 +23,7 @@ public final class MixinEvents {
 
     public static final Event<TooltipCallback> TOOLTIP_EVENT = EventFactory.createArrayBacked(TooltipCallback.class, listeners -> (itemStack, tooltip) -> {
         for (TooltipCallback listener : listeners) {
-            listener.onTooltip(itemStack, tooltip);
-        }
-    });
-
-    public static final Event<BundleTooltipImageCallback> BUNDLE_TOOLTIP_IMAGE_EVENT = EventFactory.createArrayBacked(BundleTooltipImageCallback.class, listeners -> () -> {
-        for (BundleTooltipImageCallback listener : listeners) {
-            InteractionResult result = listener.onBundleTooltipImage();
+            InteractionResult result = listener.onTooltip(itemStack, tooltip);
 
             if (result != InteractionResult.PASS) {
                 return result;
@@ -76,12 +70,7 @@ public final class MixinEvents {
 
     @FunctionalInterface
     public static interface TooltipCallback {
-        void onTooltip(ItemStack itemStack, Tooltip tooltip);
-    }
-
-    @FunctionalInterface
-    public static interface BundleTooltipImageCallback {
-        InteractionResult onBundleTooltipImage();
+        InteractionResult onTooltip(ItemStack itemStack, TooltipLines tooltip);
     }
 
     @FunctionalInterface

@@ -81,9 +81,9 @@ public final class ControlFlow {
         this.renderTick++;
     }
 
-    public void onTooltip(ItemStack itemStack, Tooltip tooltip) {
+    public InteractionResult onTooltip(ItemStack itemStack, TooltipLines tooltip) {
         if (itemStack == null || this.disablableMod.isModDisabled()) {
-            return;
+            return InteractionResult.PASS;
         }
 
         TooltipComponents tooltipComponents = this.configs.tooltipComponents.getValue();
@@ -112,11 +112,12 @@ public final class ControlFlow {
 
         this.lastTimeItemStackHovered = this.renderTick;
 
+        // TODO: Move up (maybe?)
         this.isTooltipShown = this.shouldDisplayTooltip();
         if (this.isTooltipShown) {
             this.lastTimeTooltipShown = this.renderTick;
         } else {
-            return;
+            return InteractionResult.PASS;
         }
 
         if (this.configs.tooltipInjectMethod.getValue() == TooltipInjectMethod.REPLACE) {
@@ -130,13 +131,8 @@ public final class ControlFlow {
         } else {
             this.handleItemStackPurpose(tooltip);
         }
-    }
 
-    public InteractionResult onBundleTooltipImage() {
-        return this.isTooltipShown()
-            && this.configs.tooltipInjectMethod.getValue() == TooltipInjectMethod.REPLACE
-            ? InteractionResult.SUCCESS
-            : InteractionResult.PASS;
+        return InteractionResult.SUCCESS;
     }
 
     public InteractionResult onMouseScroll(double scrollDistance) {
@@ -230,7 +226,7 @@ public final class ControlFlow {
         });
     }
 
-    private void handleComponentPurpose(Tooltip tooltip) {
+    private void handleComponentPurpose(TooltipLines tooltip) {
         boolean showComponentValues = this.configs.tooltipComponentValues.getBooleanValue();
 
         tooltip.addComponentSelection(
@@ -253,7 +249,7 @@ public final class ControlFlow {
         );
     }
 
-    private void handleItemStackPurpose(Tooltip tooltip) {
+    private void handleItemStackPurpose(TooltipLines tooltip) {
         tooltip.addItemStack(
             this.hoveredItemStack.getItemStack(),
             this.getTooltipFormatter(),
@@ -326,4 +322,5 @@ public final class ControlFlow {
             case PLAYER -> this.minecraftClient.getGameProfile().name();
         };
     }
+
 }

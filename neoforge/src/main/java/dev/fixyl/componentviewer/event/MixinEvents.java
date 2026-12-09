@@ -6,7 +6,7 @@ import net.minecraft.world.item.ItemStack;
 
 import net.neoforged.bus.api.Event;
 
-import dev.fixyl.componentviewer.control.Tooltip;
+import dev.fixyl.componentviewer.control.TooltipLines;
 import dev.fixyl.componentviewer.control.keyboard.Keyboard.Action;
 
 public final class MixinEvents {
@@ -15,18 +15,16 @@ public final class MixinEvents {
 
     public static class StartRenderEvent extends Event {}
 
-    public static class TooltipEvent extends Event {
+    public static class TooltipEvent extends InteractionResultEvent {
 
         public final ItemStack itemStack;
-        public final Tooltip tooltip;
+        public final TooltipLines tooltip;
 
-        public TooltipEvent(ItemStack itemStack, Tooltip tooltip) {
+        public TooltipEvent(ItemStack itemStack, TooltipLines tooltip) {
             this.itemStack = itemStack;
             this.tooltip = tooltip;
         }
     }
-
-    public static class BundleTooltipImageEvent extends InteractionResultEvent {}
 
     public static class KeyInputEvent extends Event {
 

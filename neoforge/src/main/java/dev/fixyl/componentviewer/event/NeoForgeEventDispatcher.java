@@ -8,7 +8,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.common.NeoForge;
 
 import dev.fixyl.componentviewer.control.Selection.CycleType;
-import dev.fixyl.componentviewer.control.Tooltip;
+import dev.fixyl.componentviewer.control.TooltipLines;
 import dev.fixyl.componentviewer.control.keyboard.Keyboard.Action;
 
 public class NeoForgeEventDispatcher implements EventDispatcher {
@@ -19,13 +19,8 @@ public class NeoForgeEventDispatcher implements EventDispatcher {
     }
 
     @Override
-    public void invokeTooltipEvent(ItemStack itemStack, Tooltip tooltip) {
-        NeoForge.EVENT_BUS.post(new MixinEvents.TooltipEvent(itemStack, tooltip));
-    }
-
-    @Override
-    public InteractionResult invokeBundleTooltipImageEvent() {
-        return NeoForge.EVENT_BUS.post(new MixinEvents.BundleTooltipImageEvent()).getResult();
+    public InteractionResult invokeTooltipEvent(ItemStack itemStack, TooltipLines tooltip) {
+        return NeoForge.EVENT_BUS.post(new MixinEvents.TooltipEvent(itemStack, tooltip)).getResult();
     }
 
     @Override
