@@ -28,6 +28,10 @@
         {
             "config": "componentviewer-common.mixins.json",
             "environment": "client"
+        },
+        {
+            "config": "componentviewer-fabric.mixins.json",
+            "environment": "client"
         }
     ],
     "depends": {

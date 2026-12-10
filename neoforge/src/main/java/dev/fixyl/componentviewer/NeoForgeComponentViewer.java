@@ -52,7 +52,7 @@ public final class NeoForgeComponentViewer extends ComponentViewer {
         Keyboard keyboard = new NeoForgeKeyboard(minecraftClient, instance, instance.eventDispatcher, instance.configs);
 
         NeoForge.EVENT_BUS.addListener(MixinEvents.StartRenderEvent.class, event -> controlFlow.onStartRender());
-        NeoForge.EVENT_BUS.addListener(MixinEvents.TooltipEvent.class, event -> controlFlow.onTooltip(event.itemStack, event.tooltip));
+        NeoForge.EVENT_BUS.addListener(MixinEvents.TooltipEvent.class, event -> event.setResult(controlFlow.onTooltip(event.itemStack, event.tooltip)));
         NeoForge.EVENT_BUS.addListener(MixinEvents.MouseScrollEvent.class, event -> event.setResult(controlFlow.onMouseScroll(event.yOffset)));
         NeoForge.EVENT_BUS.addListener(KeyboardEvents.CycleComponentEvent.class, event -> controlFlow.onCycleComponent(event.cycleType));
         NeoForge.EVENT_BUS.addListener(KeyboardEvents.CopyActionEvent.class, event -> controlFlow.onCopyAction());
@@ -62,4 +62,5 @@ public final class NeoForgeComponentViewer extends ComponentViewer {
         NeoForge.EVENT_BUS.addListener(MixinEvents.ButtonInputEvent.class, event -> keyboard.onButtonInput(event.mouseButtonInfo, event.action));
         NeoForge.EVENT_BUS.addListener(MixinEvents.ClearToastManagerEvent.class, event -> keyboard.clearAllOptionCycleToasts());
     }
+
 }

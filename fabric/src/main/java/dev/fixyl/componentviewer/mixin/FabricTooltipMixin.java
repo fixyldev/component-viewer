@@ -23,9 +23,9 @@ import dev.fixyl.componentviewer.control.TooltipLines;
 import dev.fixyl.componentviewer.util.Lists;
 
 @Mixin(value = Tooltip.class, priority = Integer.MAX_VALUE)
-public final class TooltipMixin {
+public final class FabricTooltipMixin {
 
-    private TooltipMixin() {}
+    private FabricTooltipMixin() {}
 
     @Invoker(value = "<init>")
     private static Tooltip newTooltip(
