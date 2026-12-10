@@ -1,5 +1,7 @@
 package dev.fixyl.componentviewer.mixin;
 
+import static dev.fixyl.componentviewer.config.enums.TooltipInjectMethod.APPEND;
+
 import java.util.List;
 import java.util.Optional;
 
@@ -22,6 +24,10 @@ import dev.fixyl.componentviewer.annotation.NullPermitted;
 import dev.fixyl.componentviewer.control.TooltipLines;
 import dev.fixyl.componentviewer.util.Lists;
 
+// Suppress warning for too many method arguments.
+// newTooltip(...) is a one to one copy of the
+// original constructor, we cannot fix this.
+@SuppressWarnings("java:S107")
 @Mixin(value = Tooltip.class, priority = Integer.MAX_VALUE)
 public final class FabricTooltipMixin {
 
@@ -68,20 +74,29 @@ public final class FabricTooltipMixin {
             dispatcher.invokeTooltipEvent(item, new TooltipLines(tooltipContent))
         ).orElse(InteractionResult.PASS);
 
-        if (result == InteractionResult.SUCCESS) {
-            return Optional.of(newTooltip(
-                null,
-                tooltipContent,
-                null,
-                Optional.empty(),
-                item.get(DataComponents.TOOLTIP_STYLE),
-                true,
-                true,
-                false
-            ));
+        if (result != InteractionResult.SUCCESS) {
+            return Optional.empty();
         }
 
-        return Optional.empty();
+        Optional<TooltipComponent> tooltipImage =
+            ComponentViewer.getInstanceSafely().flatMap(instance -> {
+                if (instance.configs.tooltipInjectMethod.getValue() == APPEND) {
+                    return item.getTooltipImage();
+                } else {
+                    return Optional.empty();
+                }
+            });
+
+        return Optional.of(newTooltip(
+            null,  // TODO: When appending, set title properly
+            tooltipContent,
+            null,  // TODO: Set narration properly
+            tooltipImage,
+            item.get(DataComponents.TOOLTIP_STYLE),
+            true,
+            true,
+            false
+        ));
     }
 
 }
