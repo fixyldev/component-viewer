@@ -21,6 +21,7 @@ import net.minecraft.network.chat.TextColor;
 import dev.fixyl.componentviewer.annotation.NullPermitted;
 import dev.fixyl.componentviewer.util.ResultCache;
 
+// TODO: Re-work this implementation (it sucks)
 public class SnbtFormatter implements CodecBasedFormatter {
 
     private static final String LF = "\n";
@@ -106,7 +107,7 @@ public class SnbtFormatter implements CodecBasedFormatter {
         // the re-assigning inside the for-loop wouldn't work
         MutableComponent[] textLine = { startOfLine.copy() };
 
-        text.visit((style, string) -> {
+        text.visitUnbounded((style, string) -> {
             String[] stringArray = string.split("(?=\\n)|(?<=\\n)");
 
             for (String stringSegment : stringArray) {
@@ -126,4 +127,5 @@ public class SnbtFormatter implements CodecBasedFormatter {
 
         return textList;
     }
+
 }
