@@ -1,5 +1,6 @@
 package dev.fixyl.componentviewer.mixin;
 
+import net.minecraft.client.InputType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
 import net.minecraft.client.input.MouseButtonInfo;
@@ -19,8 +20,10 @@ public final class MouseHandlerMixin {
     private MouseHandlerMixin() {}
 
     @Inject(method = "onButton(JLnet/minecraft/client/input/MouseButtonInfo;I)V", at = @At(value = "HEAD"))
-    private void onButton(long windowHandle, MouseButtonInfo mouseButtonInfo, int action, CallbackInfo callback) {
-        if (windowHandle == 0L || windowHandle != Minecraft.getInstance().getWindow().handle()) {
+    private void onButton(long handle, MouseButtonInfo mouseButtonInfo, int action, CallbackInfo callback) {
+        Minecraft minecraftClient = Minecraft.getInstance();
+
+        if (handle == 0L || handle != minecraftClient.getWindow().handle()) {
             return;
         }
 
@@ -30,10 +33,10 @@ public final class MouseHandlerMixin {
     }
 
     @Inject(method = "onScroll(JDD)V", at = @At(value = "HEAD"), cancellable = true)
-    private void onScroll(long windowHandle, double xOffset, double yOffset, CallbackInfo callback) {
+    private void onScroll(long handle, double xOffset, double yOffset, CallbackInfo callback) {
         Minecraft minecraftClient = Minecraft.getInstance();
 
-        if (windowHandle != minecraftClient.getWindow().handle()) {
+        if (handle == 0L || handle != minecraftClient.getWindow().handle()) {
             return;
         }
 
@@ -42,8 +45,10 @@ public final class MouseHandlerMixin {
         ).orElse(InteractionResult.PASS);
 
         if (result == InteractionResult.SUCCESS) {
+            minecraftClient.setLastInputType(InputType.MOUSE);
             minecraftClient.getFramerateLimitTracker().onInputReceived();
             callback.cancel();
         }
     }
+
 }

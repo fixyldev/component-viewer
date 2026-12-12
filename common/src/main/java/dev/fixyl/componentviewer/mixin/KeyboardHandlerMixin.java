@@ -18,8 +18,10 @@ public final class KeyboardHandlerMixin {
     private KeyboardHandlerMixin() {}
 
     @Inject(method = "keyPress(JILnet/minecraft/client/input/KeyEvent;)V", at = @At(value = "HEAD"))
-    private void keyPress(long windowHandle, int action, KeyEvent keyEvent, CallbackInfo callback) {
-        if (windowHandle == 0L || windowHandle != Minecraft.getInstance().getWindow().handle()) {
+    private void keyPress(long handle, int action, KeyEvent keyEvent, CallbackInfo callback) {
+        Minecraft minecraftClient = Minecraft.getInstance();
+
+        if (handle == 0L || handle != minecraftClient.getWindow().handle()) {
             return;
         }
 
@@ -27,4 +29,5 @@ public final class KeyboardHandlerMixin {
             dispatcher.invokeKeyInputEvent(keyEvent, Action.fromInt(action))
         );
     }
+
 }
