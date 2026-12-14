@@ -147,6 +147,11 @@ public abstract class Keyboard {
     private InteractionResult onInput(Key key, Action action) {
         UpdatableInteractionResult result = new UpdatableInteractionResult();
 
+        // TODO: Add some guard that updates the result
+        // to SUCCESS if the key is the show tooltip key.
+        // This should allow arrow keys, etc. to work properly
+        // for showing tooltips.
+
         for (CycleSelectionKeyMapping cycleKey : cycleSelectionKeys) {
             if (cycleKey.matches(key)) {
                 CycleType cycleType = cycleKey.getCycleType();
