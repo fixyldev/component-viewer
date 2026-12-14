@@ -158,10 +158,13 @@ public final class ControlFlow {
             return InteractionResult.PASS;
         }
 
+        Optional<Selection> optionalSelection = hoveredItemStack.getComponentSelection();
+        if (optionalSelection.isEmpty()) {
+            return InteractionResult.PASS;
+        }
+
         if (action.isDown()) {
-            this.hoveredItemStack.getComponentSelection().ifPresent(selection ->
-                selection.updateByCycling(cycleType)
-            );
+            optionalSelection.orElseThrow().updateByCycling(cycleType);
         }
 
         return InteractionResult.SUCCESS;
