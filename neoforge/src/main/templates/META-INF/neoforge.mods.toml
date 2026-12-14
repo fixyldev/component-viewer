@@ -30,6 +30,6 @@ config="componentviewer-neoforge.mixins.json"
 [[dependencies.componentviewer]]
     modId="neoforge"
     type="required"
-    versionRange="[26.4.0.0-beta,)"
+    versionRange="[26.4.0.31-beta,)"
     ordering="NONE"
     side="CLIENT"
