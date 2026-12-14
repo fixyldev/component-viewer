@@ -49,17 +49,6 @@ public class AdvancedKeyMapping extends KeyMapping {
     }
 
     /**
-     * Check whether the provided key matches the one that is currently
-     * associated with this key mapping.
-     *
-     * @param key the key to match
-     * @return {@code true} if the key matches, {@code false} otherwise
-     */
-    public boolean matchesKey(Key key) {
-        return this.key.equals(key);
-    }
-
-    /**
      * Check whether the key, associated with this mapping, is currently
      * held down while the game is running.
      * <p>
@@ -106,4 +95,5 @@ public class AdvancedKeyMapping extends KeyMapping {
             return UNIVERSAL;
         }
     }
+
 }

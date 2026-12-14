@@ -24,9 +24,7 @@ public class FabricKeyboard extends Keyboard {
             minecraftClient,
             disablableMod,
             eventDispatcher,
-            configs,
-            configs.controlsAlternativeCopyModifierKey,
-            configs.controlsAllowCyclingOptionsWhileInScreen
+            configs
         );
 
         FabricKeyboard.registerKeyMappings(configs);

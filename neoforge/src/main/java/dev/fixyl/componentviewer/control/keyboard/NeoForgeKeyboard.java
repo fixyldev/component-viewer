@@ -29,9 +29,7 @@ public class NeoForgeKeyboard extends Keyboard {
             minecraftClient,
             disablableMod,
             eventDispatcher,
-            configs,
-            configs.controlsAlternativeCopyModifierKey,
-            configs.controlsAllowCyclingOptionsWhileInScreen
+            configs
         );
     }
 

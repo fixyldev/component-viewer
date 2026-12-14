@@ -12,12 +12,11 @@ import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.world.InteractionResult;
 
 import dev.fixyl.componentviewer.DisablableMod;
+import dev.fixyl.componentviewer.config.Configs;
 import dev.fixyl.componentviewer.config.keymapping.AdvancedKeyMapping;
 import dev.fixyl.componentviewer.config.keymapping.CycleSelectionKeyMapping;
 import dev.fixyl.componentviewer.config.keymapping.EnumOptionKeyMapping;
-import dev.fixyl.componentviewer.config.keymapping.KeyMappings;
 import dev.fixyl.componentviewer.config.keymapping.TickedKeyMapping;
-import dev.fixyl.componentviewer.config.option.BooleanOption;
 import dev.fixyl.componentviewer.control.Selection.CycleType;
 import dev.fixyl.componentviewer.event.EventDispatcher;
 import dev.fixyl.componentviewer.event.UpdatableInteractionResult;
@@ -48,28 +47,24 @@ public abstract class Keyboard {
     @SuppressWarnings("rawtypes")
     protected final List<EnumOptionKeyMapping> enumOptionKeys;
 
-    private final BooleanOption alternativeCopyModifierKey;
-    private final BooleanOption allowCyclingOptionsWhileInScreen;
+    private final Configs configs;
 
     protected Keyboard(
         Minecraft minecarftClient,
         DisablableMod disablableMod,
         EventDispatcher eventDispatcher,
-        KeyMappings keyMappings,
-        BooleanOption alternativeCopyModifierKey,
-        BooleanOption allowCyclingOptionsWhileInScreen
+        Configs configs
     ) {
         this.minecraftClient = minecarftClient;
         this.disablableMod = disablableMod;
         this.eventDispatcher = eventDispatcher;
 
-        this.keyMappings = keyMappings.getKeyMappings();
-        this.tickedKeys = keyMappings.getSubClassKeyMappings(TickedKeyMapping.class);
-        this.cycleSelectionKeys = keyMappings.getSubClassKeyMappings(CycleSelectionKeyMapping.class);
-        this.enumOptionKeys = keyMappings.getSubClassKeyMappings(EnumOptionKeyMapping.class);
+        this.keyMappings = configs.getKeyMappings();
+        this.tickedKeys = configs.getSubClassKeyMappings(TickedKeyMapping.class);
+        this.cycleSelectionKeys = configs.getSubClassKeyMappings(CycleSelectionKeyMapping.class);
+        this.enumOptionKeys = configs.getSubClassKeyMappings(EnumOptionKeyMapping.class);
 
-        this.alternativeCopyModifierKey = alternativeCopyModifierKey;
-        this.allowCyclingOptionsWhileInScreen = allowCyclingOptionsWhileInScreen;
+        this.configs = configs;
     }
 
     /**
@@ -153,7 +148,7 @@ public abstract class Keyboard {
         UpdatableInteractionResult result = new UpdatableInteractionResult();
 
         for (CycleSelectionKeyMapping cycleKey : cycleSelectionKeys) {
-            if (cycleKey.matchesKey(key)) {
+            if (cycleKey.matches(key)) {
                 CycleType cycleType = cycleKey.getCycleType();
                 result.update(eventDispatcher.invokeCycleComponentEvent(cycleType, action));
             }
@@ -172,7 +167,7 @@ public abstract class Keyboard {
         boolean isDown = (action != Action.RELEASE);
 
         for (AdvancedKeyMapping keyMapping : this.keyMappings) {
-            if (keyMapping.matchesKey(key)) {
+            if (keyMapping.matches(key)) {
                 keyMapping.setDownAnywhere(isDown);
             }
         }
@@ -180,7 +175,7 @@ public abstract class Keyboard {
 
     private boolean isCopy(KeyEvent keyEvent) {
         return keyEvent.key() == InputConstants.KEY_C && (
-            (this.alternativeCopyModifierKey.getBooleanValue())
+            (configs.controlsAlternativeCopyModifierKey.getBooleanValue())
                 ? keyEvent.hasAltDown()
                 : keyEvent.hasControlDown()
         );
@@ -200,7 +195,7 @@ public abstract class Keyboard {
         // Possible if option allows in-screen cycling and
         // the current screen is not a config screen of this mod
         return (
-            this.allowCyclingOptionsWhileInScreen.getBooleanValue()
+            configs.controlsAllowCyclingOptionsWhileInScreen.getBooleanValue()
             && !(this.minecraftClient.gui.screen() instanceof ConfigScreen)
         );
     }
