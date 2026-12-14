@@ -1,5 +1,8 @@
 package dev.fixyl.componentviewer.mixin;
 
+import static net.minecraft.world.InteractionResult.PASS;
+import static net.minecraft.world.InteractionResult.SUCCESS;
+
 import net.minecraft.client.InputType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
@@ -19,7 +22,7 @@ public final class MouseHandlerMixin {
 
     private MouseHandlerMixin() {}
 
-    @Inject(method = "onButton(JLnet/minecraft/client/input/MouseButtonInfo;I)V", at = @At(value = "HEAD"))
+    @Inject(method = "onButton(JLnet/minecraft/client/input/MouseButtonInfo;I)V", at = @At(value = "HEAD"), cancellable = true)
     private void onButton(long handle, MouseButtonInfo mouseButtonInfo, int action, CallbackInfo callback) {
         Minecraft minecraftClient = Minecraft.getInstance();
 
@@ -27,9 +30,17 @@ public final class MouseHandlerMixin {
             return;
         }
 
-        ComponentViewer.dispatchEventSafely(dispatcher ->
+        InteractionResult result = ComponentViewer.dispatchEventWithResultSafely(dispatcher ->
             dispatcher.invokeButtonInputEvent(mouseButtonInfo, Action.fromInt(action))
-        );
+        ).orElse(PASS);
+
+        if (result == SUCCESS) {
+            if (minecraftClient.gui.screen() != null) {
+                minecraftClient.setLastInputType(InputType.MOUSE);
+            }
+            minecraftClient.getFramerateLimitTracker().onInputReceived();
+            callback.cancel();
+        }
     }
 
     @Inject(method = "onScroll(JDD)V", at = @At(value = "HEAD"), cancellable = true)
@@ -42,9 +53,9 @@ public final class MouseHandlerMixin {
 
         InteractionResult result = ComponentViewer.dispatchEventWithResultSafely(
             dispatcher -> dispatcher.invokeMouseScrollEvent(xOffset, yOffset)
-        ).orElse(InteractionResult.PASS);
+        ).orElse(PASS);
 
-        if (result == InteractionResult.SUCCESS) {
+        if (result == SUCCESS) {
             minecraftClient.setLastInputType(InputType.MOUSE);
             minecraftClient.getFramerateLimitTracker().onInputReceived();
             callback.cancel();

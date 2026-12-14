@@ -26,7 +26,7 @@ public final class MixinEvents {
         }
     }
 
-    public static class KeyInputEvent extends Event {
+    public static class KeyInputEvent extends InteractionResultEvent {
 
         public final KeyEvent keyEvent;
         public final Action action;
@@ -37,7 +37,7 @@ public final class MixinEvents {
         }
     }
 
-    public static class ButtonInputEvent extends Event {
+    public static class ButtonInputEvent extends InteractionResultEvent {
 
         public final MouseButtonInfo mouseButtonInfo;
         public final Action action;

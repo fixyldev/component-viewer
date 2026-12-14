@@ -16,8 +16,8 @@ public interface MixinEventDispatcher {
 
     void invokeStartRenderEvent();
     InteractionResult invokeTooltipEvent(ItemStack itemStack, TooltipLines tooltip);
-    void invokeKeyInputEvent(KeyEvent keyEvent, Action action);
-    void invokeButtonInputEvent(MouseButtonInfo mouseButtonInfo, Action action);
+    InteractionResult invokeKeyInputEvent(KeyEvent keyEvent, Action action);
+    InteractionResult invokeButtonInputEvent(MouseButtonInfo mouseButtonInfo, Action action);
     InteractionResult invokeMouseScrollEvent(double xOffset, double yOffset);
     void invokeClearToastManagerEvent();
 

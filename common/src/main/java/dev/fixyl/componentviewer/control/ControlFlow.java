@@ -16,7 +16,9 @@ import dev.fixyl.componentviewer.config.enums.TooltipComponents;
 import dev.fixyl.componentviewer.config.enums.TooltipDisplay;
 import dev.fixyl.componentviewer.config.enums.TooltipInjectMethod;
 import dev.fixyl.componentviewer.config.enums.TooltipPurpose;
+import dev.fixyl.componentviewer.control.Selection.CycleType;
 import dev.fixyl.componentviewer.control.keyboard.Clipboard;
+import dev.fixyl.componentviewer.control.keyboard.Keyboard.Action;
 import dev.fixyl.componentviewer.formatting.Formatter;
 import dev.fixyl.componentviewer.formatting.JsonFormatter;
 import dev.fixyl.componentviewer.formatting.ObjectFormatter;
@@ -151,12 +153,18 @@ public final class ControlFlow {
         return InteractionResult.PASS;
     }
 
-    public void onCycleComponent(Selection.CycleType cycleType) {
-        if (this.isComponentSelectionShown()) {
+    public InteractionResult onCycleComponentKey(CycleType cycleType, Action action) {
+        if (!isComponentSelectionShown()) {
+            return InteractionResult.PASS;
+        }
+
+        if (action.isDown()) {
             this.hoveredItemStack.getComponentSelection().ifPresent(selection ->
                 selection.updateByCycling(cycleType)
             );
         }
+
+        return InteractionResult.SUCCESS;
     }
 
     public void onCopyAction() {

@@ -24,13 +24,13 @@ public class NeoForgeEventDispatcher implements EventDispatcher {
     }
 
     @Override
-    public void invokeKeyInputEvent(KeyEvent keyEvent, Action action) {
-        NeoForge.EVENT_BUS.post(new MixinEvents.KeyInputEvent(keyEvent, action));
+    public InteractionResult invokeKeyInputEvent(KeyEvent keyEvent, Action action) {
+        return NeoForge.EVENT_BUS.post(new MixinEvents.KeyInputEvent(keyEvent, action)).getResult();
     }
 
     @Override
-    public void invokeButtonInputEvent(MouseButtonInfo mouseButtonInfo, Action action) {
-        NeoForge.EVENT_BUS.post(new MixinEvents.ButtonInputEvent(mouseButtonInfo, action));
+    public InteractionResult invokeButtonInputEvent(MouseButtonInfo mouseButtonInfo, Action action) {
+        return NeoForge.EVENT_BUS.post(new MixinEvents.ButtonInputEvent(mouseButtonInfo, action)).getResult();
     }
 
     @Override
@@ -44,12 +44,13 @@ public class NeoForgeEventDispatcher implements EventDispatcher {
     }
 
     @Override
-    public void invokeCycleComponentEvent(CycleType cycleType) {
-        NeoForge.EVENT_BUS.post(new KeyboardEvents.CycleComponentEvent(cycleType));
+    public InteractionResult invokeCycleComponentEvent(CycleType cycleType, Action action) {
+        return NeoForge.EVENT_BUS.post(new KeyboardEvents.CycleComponentEvent(cycleType, action)).getResult();
     }
 
     @Override
     public void invokeCopyActionEvent() {
         NeoForge.EVENT_BUS.post(new KeyboardEvents.CopyActionEvent());
     }
+
 }

@@ -35,14 +35,26 @@ public final class MixinEvents {
 
     public static final Event<KeyInputCallback> KEY_INPUT_EVENT = EventFactory.createArrayBacked(KeyInputCallback.class, listeners -> (keyEvent, action) -> {
         for (KeyInputCallback listener : listeners) {
-            listener.onKeyInput(keyEvent, action);
+            InteractionResult result = listener.onKeyInput(keyEvent, action);
+
+            if (result != InteractionResult.PASS) {
+                return result;
+            }
         }
+
+        return InteractionResult.PASS;
     });
 
     public static final Event<ButtonInputCallback> BUTTON_INPUT_EVENT = EventFactory.createArrayBacked(ButtonInputCallback.class, listeners -> (mouseButtonInfo, action) -> {
         for (ButtonInputCallback listener : listeners) {
-            listener.onButtonInput(mouseButtonInfo, action);
+            InteractionResult result = listener.onButtonInput(mouseButtonInfo, action);
+
+            if (result != InteractionResult.PASS) {
+                return result;
+            }
         }
+
+        return InteractionResult.PASS;
     });
 
     public static final Event<MouseScrollCallback> MOUSE_SCROLL_EVENT = EventFactory.createArrayBacked(MouseScrollCallback.class, listeners -> (xOffset, yOffset) -> {
@@ -75,12 +87,12 @@ public final class MixinEvents {
 
     @FunctionalInterface
     public static interface KeyInputCallback {
-        void onKeyInput(KeyEvent keyEvent, Action action);
+        InteractionResult onKeyInput(KeyEvent keyEvent, Action action);
     }
 
     @FunctionalInterface
     public static interface ButtonInputCallback {
-        void onButtonInput(MouseButtonInfo mouseButtonInfo, Action action);
+        InteractionResult onButtonInput(MouseButtonInfo mouseButtonInfo, Action action);
     }
 
     @FunctionalInterface

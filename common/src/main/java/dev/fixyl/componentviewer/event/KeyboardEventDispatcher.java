@@ -1,6 +1,9 @@
 package dev.fixyl.componentviewer.event;
 
+import net.minecraft.world.InteractionResult;
+
 import dev.fixyl.componentviewer.control.Selection.CycleType;
+import dev.fixyl.componentviewer.control.keyboard.Keyboard.Action;
 
 /**
  * Defines an event dispatcher used to dispatch
@@ -8,6 +11,7 @@ import dev.fixyl.componentviewer.control.Selection.CycleType;
  */
 public interface KeyboardEventDispatcher {
 
-    void invokeCycleComponentEvent(CycleType cycleType);
+    InteractionResult invokeCycleComponentEvent(CycleType cycleType, Action action);
     void invokeCopyActionEvent();
+
 }

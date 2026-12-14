@@ -54,12 +54,12 @@ public final class NeoForgeComponentViewer extends ComponentViewer {
         NeoForge.EVENT_BUS.addListener(MixinEvents.StartRenderEvent.class, event -> controlFlow.onStartRender());
         NeoForge.EVENT_BUS.addListener(MixinEvents.TooltipEvent.class, event -> event.setResult(controlFlow.onTooltip(event.itemStack, event.tooltip)));
         NeoForge.EVENT_BUS.addListener(MixinEvents.MouseScrollEvent.class, event -> event.setResult(controlFlow.onMouseScroll(event.yOffset)));
-        NeoForge.EVENT_BUS.addListener(KeyboardEvents.CycleComponentEvent.class, event -> controlFlow.onCycleComponent(event.cycleType));
+        NeoForge.EVENT_BUS.addListener(KeyboardEvents.CycleComponentEvent.class, event -> event.setResult(controlFlow.onCycleComponentKey(event.cycleType, event.action)));
         NeoForge.EVENT_BUS.addListener(KeyboardEvents.CopyActionEvent.class, event -> controlFlow.onCopyAction());
 
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> keyboard.onEndClientTick());
-        NeoForge.EVENT_BUS.addListener(MixinEvents.KeyInputEvent.class, event -> keyboard.onKeyInput(event.keyEvent, event.action));
-        NeoForge.EVENT_BUS.addListener(MixinEvents.ButtonInputEvent.class, event -> keyboard.onButtonInput(event.mouseButtonInfo, event.action));
+        NeoForge.EVENT_BUS.addListener(MixinEvents.KeyInputEvent.class, event -> event.setResult(keyboard.onKeyInput(event.keyEvent, event.action)));
+        NeoForge.EVENT_BUS.addListener(MixinEvents.ButtonInputEvent.class, event -> event.setResult(keyboard.onButtonInput(event.mouseButtonInfo, event.action)));
         NeoForge.EVENT_BUS.addListener(MixinEvents.ClearToastManagerEvent.class, event -> keyboard.clearAllOptionCycleToasts());
     }
 
