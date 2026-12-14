@@ -8,7 +8,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.common.NeoForge;
 
 import dev.fixyl.componentviewer.control.Selection.CycleType;
-import dev.fixyl.componentviewer.control.Tooltip;
+import dev.fixyl.componentviewer.control.TooltipLines;
 import dev.fixyl.componentviewer.control.keyboard.Keyboard.Action;
 
 public class NeoForgeEventDispatcher implements EventDispatcher {
@@ -19,23 +19,18 @@ public class NeoForgeEventDispatcher implements EventDispatcher {
     }
 
     @Override
-    public void invokeTooltipEvent(ItemStack itemStack, Tooltip tooltip) {
-        NeoForge.EVENT_BUS.post(new MixinEvents.TooltipEvent(itemStack, tooltip));
+    public InteractionResult invokeTooltipEvent(ItemStack itemStack, TooltipLines tooltip) {
+        return NeoForge.EVENT_BUS.post(new MixinEvents.TooltipEvent(itemStack, tooltip)).getResult();
     }
 
     @Override
-    public InteractionResult invokeBundleTooltipImageEvent() {
-        return NeoForge.EVENT_BUS.post(new MixinEvents.BundleTooltipImageEvent()).getResult();
+    public InteractionResult invokeKeyInputEvent(KeyEvent keyEvent, Action action) {
+        return NeoForge.EVENT_BUS.post(new MixinEvents.KeyInputEvent(keyEvent, action)).getResult();
     }
 
     @Override
-    public void invokeKeyInputEvent(KeyEvent keyEvent, Action action) {
-        NeoForge.EVENT_BUS.post(new MixinEvents.KeyInputEvent(keyEvent, action));
-    }
-
-    @Override
-    public void invokeButtonInputEvent(MouseButtonInfo mouseButtonInfo, Action action) {
-        NeoForge.EVENT_BUS.post(new MixinEvents.ButtonInputEvent(mouseButtonInfo, action));
+    public InteractionResult invokeButtonInputEvent(MouseButtonInfo mouseButtonInfo, Action action) {
+        return NeoForge.EVENT_BUS.post(new MixinEvents.ButtonInputEvent(mouseButtonInfo, action)).getResult();
     }
 
     @Override
@@ -49,12 +44,13 @@ public class NeoForgeEventDispatcher implements EventDispatcher {
     }
 
     @Override
-    public void invokeCycleComponentEvent(CycleType cycleType) {
-        NeoForge.EVENT_BUS.post(new KeyboardEvents.CycleComponentEvent(cycleType));
+    public InteractionResult invokeCycleComponentEvent(CycleType cycleType, Action action) {
+        return NeoForge.EVENT_BUS.post(new KeyboardEvents.CycleComponentEvent(cycleType, action)).getResult();
     }
 
     @Override
     public void invokeCopyActionEvent() {
         NeoForge.EVENT_BUS.post(new KeyboardEvents.CopyActionEvent());
     }
+
 }

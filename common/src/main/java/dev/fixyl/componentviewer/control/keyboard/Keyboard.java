@@ -9,15 +9,17 @@ import com.mojang.blaze3d.platform.InputConstants.Type;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonInfo;
+import net.minecraft.world.InteractionResult;
 
 import dev.fixyl.componentviewer.DisablableMod;
+import dev.fixyl.componentviewer.config.Configs;
 import dev.fixyl.componentviewer.config.keymapping.AdvancedKeyMapping;
 import dev.fixyl.componentviewer.config.keymapping.CycleSelectionKeyMapping;
 import dev.fixyl.componentviewer.config.keymapping.EnumOptionKeyMapping;
-import dev.fixyl.componentviewer.config.keymapping.KeyMappings;
 import dev.fixyl.componentviewer.config.keymapping.TickedKeyMapping;
-import dev.fixyl.componentviewer.config.option.BooleanOption;
+import dev.fixyl.componentviewer.control.Selection.CycleType;
 import dev.fixyl.componentviewer.event.EventDispatcher;
+import dev.fixyl.componentviewer.event.UpdatableInteractionResult;
 import dev.fixyl.componentviewer.screen.ConfigScreen;
 
 /**
@@ -45,28 +47,24 @@ public abstract class Keyboard {
     @SuppressWarnings("rawtypes")
     protected final List<EnumOptionKeyMapping> enumOptionKeys;
 
-    private BooleanOption alternativeCopyModifierKey;
-    private BooleanOption allowCyclingOptionsWhileInScreen;
+    private final Configs configs;
 
     protected Keyboard(
         Minecraft minecarftClient,
         DisablableMod disablableMod,
         EventDispatcher eventDispatcher,
-        KeyMappings keyMappings,
-        BooleanOption alternativeCopyModifierKey,
-        BooleanOption allowCyclingOptionsWhileInScreen
+        Configs configs
     ) {
         this.minecraftClient = minecarftClient;
         this.disablableMod = disablableMod;
         this.eventDispatcher = eventDispatcher;
 
-        this.keyMappings = keyMappings.getKeyMappings();
-        this.tickedKeys = keyMappings.getSubClassKeyMappings(TickedKeyMapping.class);
-        this.cycleSelectionKeys = keyMappings.getSubClassKeyMappings(CycleSelectionKeyMapping.class);
-        this.enumOptionKeys = keyMappings.getSubClassKeyMappings(EnumOptionKeyMapping.class);
+        this.keyMappings = configs.getKeyMappings();
+        this.tickedKeys = configs.getSubClassKeyMappings(TickedKeyMapping.class);
+        this.cycleSelectionKeys = configs.getSubClassKeyMappings(CycleSelectionKeyMapping.class);
+        this.enumOptionKeys = configs.getSubClassKeyMappings(EnumOptionKeyMapping.class);
 
-        this.alternativeCopyModifierKey = alternativeCopyModifierKey;
-        this.allowCyclingOptionsWhileInScreen = allowCyclingOptionsWhileInScreen;
+        this.configs = configs;
     }
 
     /**
@@ -93,21 +91,23 @@ public abstract class Keyboard {
      * @param keyEvent the key as a key event
      * @param action the action of the key input
      */
-    public void onKeyInput(KeyEvent keyEvent, Action action) {
+    public InteractionResult onKeyInput(KeyEvent keyEvent, Action action) {
         if (action == Action.UNKNOWN) {
-            return;
+            return InteractionResult.PASS;
         }
 
         Key key = InputConstants.getKey(keyEvent);
-        this.setDownStateForAll(key, action);
+        setDownStateForAll(key, action);
 
-        if (this.shouldCaptureInput(action)) {
-            this.onInput(key);
-
-            if (this.isCopy(keyEvent)) {
-                this.eventDispatcher.invokeCopyActionEvent();
+        if (!disablableMod.isModDisabled()) {
+            if (action.isDown() && isCopy(keyEvent)) {
+                eventDispatcher.invokeCopyActionEvent();
             }
+
+            return onInput(key, action);
         }
+
+        return InteractionResult.PASS;
     }
 
     /**
@@ -117,17 +117,19 @@ public abstract class Keyboard {
      * @param mouseButtonInfo the mouse button
      * @param action the action of the mouse button input
      */
-    public void onButtonInput(MouseButtonInfo mouseButtonInfo, Action action) {
+    public InteractionResult onButtonInput(MouseButtonInfo mouseButtonInfo, Action action) {
         if (action == Action.UNKNOWN) {
-            return;
+            return InteractionResult.PASS;
         }
 
         Key key = Type.MOUSE.getOrCreate(mouseButtonInfo.button());
-        this.setDownStateForAll(key, action);
+        setDownStateForAll(key, action);
 
-        if (this.shouldCaptureInput(action)) {
-            this.onInput(key);
+        if (!disablableMod.isModDisabled()) {
+            return onInput(key, action);
         }
+
+        return InteractionResult.PASS;
     }
 
     /**
@@ -142,32 +144,35 @@ public abstract class Keyboard {
         }
     }
 
-    private void onInput(Key key) {
-        for (CycleSelectionKeyMapping cycleKey : this.cycleSelectionKeys) {
-            if (cycleKey.matchesKey(key)) {
-                this.eventDispatcher.invokeCycleComponentEvent(cycleKey.getCycleType());
+    private InteractionResult onInput(Key key, Action action) {
+        UpdatableInteractionResult result = new UpdatableInteractionResult();
+
+        // TODO: Add some guard that updates the result
+        // to SUCCESS if the key is the show tooltip key.
+        // This should allow arrow keys, etc. to work properly
+        // for showing tooltips.
+
+        for (CycleSelectionKeyMapping cycleKey : cycleSelectionKeys) {
+            if (cycleKey.matches(key)) {
+                CycleType cycleType = cycleKey.getCycleType();
+                result.update(eventDispatcher.invokeCycleComponentEvent(cycleType, action));
             }
         }
 
-        if (this.isCyclingOptionsPossible()) {
-            for (EnumOptionKeyMapping<?> enumOptionKey : this.enumOptionKeys) {
+        if (action.isDown() && isCyclingOptionsPossible()) {
+            for (EnumOptionKeyMapping<?> enumOptionKey : enumOptionKeys) {
                 enumOptionKey.cycleEnumIfKeyMatches(key);
             }
         }
-    }
 
-    private boolean shouldCaptureInput(Action action) {
-        return !(
-            this.disablableMod.isModDisabled()
-            || action == Action.RELEASE
-        );
+        return result.get();
     }
 
     private void setDownStateForAll(Key key, Action action) {
         boolean isDown = (action != Action.RELEASE);
 
         for (AdvancedKeyMapping keyMapping : this.keyMappings) {
-            if (keyMapping.matchesKey(key)) {
+            if (keyMapping.matches(key)) {
                 keyMapping.setDownAnywhere(isDown);
             }
         }
@@ -175,7 +180,7 @@ public abstract class Keyboard {
 
     private boolean isCopy(KeyEvent keyEvent) {
         return keyEvent.key() == InputConstants.KEY_C && (
-            (this.alternativeCopyModifierKey.getBooleanValue())
+            (configs.controlsAlternativeCopyModifierKey.getBooleanValue())
                 ? keyEvent.hasAltDown()
                 : keyEvent.hasControlDown()
         );
@@ -195,7 +200,7 @@ public abstract class Keyboard {
         // Possible if option allows in-screen cycling and
         // the current screen is not a config screen of this mod
         return (
-            this.allowCyclingOptionsWhileInScreen.getBooleanValue()
+            configs.controlsAllowCyclingOptionsWhileInScreen.getBooleanValue()
             && !(this.minecraftClient.gui.screen() instanceof ConfigScreen)
         );
     }
@@ -211,6 +216,10 @@ public abstract class Keyboard {
         RELEASE,
         REPEAT,
         UNKNOWN;
+
+        public boolean isDown() {
+            return this == PRESS || this == REPEAT;
+        }
 
         /**
          * Get an {@link Action} enum from an action int.

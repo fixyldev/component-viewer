@@ -44,8 +44,8 @@ public abstract class ComponentViewer implements DisablableMod {
      */
     public final Configs configs;
 
-    protected ComponentViewer(EventDispatcher eventDispatcher, Path configDir) {
-        ComponentViewer.setInstance(this);
+    protected ComponentViewer(final EventDispatcher eventDispatcher, final Path configDir) {
+        setInstance(this);
 
         this.logger = LoggerFactory.getLogger(this.getClass());
         this.eventDispatcher = eventDispatcher;
@@ -70,9 +70,9 @@ public abstract class ComponentViewer implements DisablableMod {
      *
      * @param consumer the consumer providing the event dispatcher
      */
-    public static void dispatchEventSafely(Consumer<EventDispatcher> consumer) {
-        if (ComponentViewer.instance != null) {
-            consumer.accept(ComponentViewer.instance.eventDispatcher);
+    public static void dispatchEventSafely(final Consumer<EventDispatcher> consumer) {
+        if (instance != null) {
+            consumer.accept(instance.eventDispatcher);
         }
     }
 
@@ -93,9 +93,9 @@ public abstract class ComponentViewer implements DisablableMod {
      *                 and taking the result back
      * @return the result, wrapped in an {@link Optional}
      */
-    public static <R> Optional<R> dispatchEventWithResultSafely(Function<EventDispatcher, R> function) {
-        if (ComponentViewer.instance != null) {
-            return Optional.ofNullable(function.apply(ComponentViewer.instance.eventDispatcher));
+    public static <R> Optional<R> dispatchEventWithResultSafely(final Function<EventDispatcher, R> function) {
+        if (instance != null) {
+            return Optional.ofNullable(function.apply(instance.eventDispatcher));
         } else {
             return Optional.empty();
         }
@@ -107,25 +107,40 @@ public abstract class ComponentViewer implements DisablableMod {
      * @return the mod's instance
      */
     public static ComponentViewer getInstance() {
-        if (ComponentViewer.instance == null) {
+        if (instance == null) {
             throw new IllegalStateException(String.format(
                 "'%s' hasn't been instantiated yet!",
                 ComponentViewer.class.getName()
             ));
         }
 
-        return ComponentViewer.instance;
+        return instance;
     }
 
-    private static void setInstance(ComponentViewer instance) {
-        if (ComponentViewer.instance != null) {
+    /**
+     * Get this mod's instance, or an empty
+     * {@link Optional} if this mod hasn't been
+     * initialized yet.
+     * <p>
+     * Same as {@link ComponentViewer#getInstance()},
+     * but doesn't throw if this mod hasn't been
+     * initialized yet.
+     *
+     * @return the mod's instance or empty
+     */
+    public static Optional<ComponentViewer> getInstanceSafely() {
+        return Optional.ofNullable(instance);
+    }
+
+    private static void setInstance(final ComponentViewer newInstance) {
+        if (instance != null) {
             throw new IllegalStateException(String.format(
                 "Cannot instantiate '%s' twice!",
                 ComponentViewer.class.getName()
             ));
         }
 
-        ComponentViewer.instance = instance;
+        instance = newInstance;
     }
 
     protected static Minecraft getMinecraftClient() {
@@ -141,7 +156,7 @@ public abstract class ComponentViewer implements DisablableMod {
     }
 
     private boolean currentlyInSurvival() {
-        LocalPlayer player = ComponentViewer.getMinecraftClient().player;
+        LocalPlayer player = getMinecraftClient().player;
 
         if (player == null) {
             return false;
@@ -152,7 +167,7 @@ public abstract class ComponentViewer implements DisablableMod {
     }
 
     private boolean currentlyOnServer() {
-        Minecraft minecraftClient = ComponentViewer.getMinecraftClient();
+        Minecraft minecraftClient = getMinecraftClient();
         IntegratedServer integratedServer = minecraftClient.getSingleplayerServer();
 
         return (
@@ -160,4 +175,5 @@ public abstract class ComponentViewer implements DisablableMod {
             || integratedServer != null && integratedServer.isPublished()
         );
     }
+
 }

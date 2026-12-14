@@ -1,5 +1,9 @@
 package dev.fixyl.componentviewer.mixin;
 
+import static net.minecraft.world.InteractionResult.PASS;
+import static net.minecraft.world.InteractionResult.SUCCESS;
+
+import net.minecraft.client.InputType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
 import net.minecraft.client.input.MouseButtonInfo;
@@ -18,32 +22,44 @@ public final class MouseHandlerMixin {
 
     private MouseHandlerMixin() {}
 
-    @Inject(method = "onButton(JLnet/minecraft/client/input/MouseButtonInfo;I)V", at = @At(value = "HEAD"))
-    private void onButton(long windowHandle, MouseButtonInfo mouseButtonInfo, int action, CallbackInfo callback) {
-        if (windowHandle == 0L || windowHandle != Minecraft.getInstance().getWindow().handle()) {
+    @Inject(method = "onButton(JLnet/minecraft/client/input/MouseButtonInfo;I)V", at = @At(value = "HEAD"), cancellable = true)
+    private void onButton(long handle, MouseButtonInfo mouseButtonInfo, int action, CallbackInfo callback) {
+        Minecraft minecraftClient = Minecraft.getInstance();
+
+        if (handle == 0L || handle != minecraftClient.getWindow().handle()) {
             return;
         }
 
-        ComponentViewer.dispatchEventSafely(dispatcher ->
+        InteractionResult result = ComponentViewer.dispatchEventWithResultSafely(dispatcher ->
             dispatcher.invokeButtonInputEvent(mouseButtonInfo, Action.fromInt(action))
-        );
+        ).orElse(PASS);
+
+        if (result == SUCCESS) {
+            if (minecraftClient.gui.screen() != null) {
+                minecraftClient.setLastInputType(InputType.MOUSE);
+            }
+            minecraftClient.getFramerateLimitTracker().onInputReceived();
+            callback.cancel();
+        }
     }
 
     @Inject(method = "onScroll(JDD)V", at = @At(value = "HEAD"), cancellable = true)
-    private void onScroll(long windowHandle, double xOffset, double yOffset, CallbackInfo callback) {
+    private void onScroll(long handle, double xOffset, double yOffset, CallbackInfo callback) {
         Minecraft minecraftClient = Minecraft.getInstance();
 
-        if (windowHandle != minecraftClient.getWindow().handle()) {
+        if (handle == 0L || handle != minecraftClient.getWindow().handle()) {
             return;
         }
 
         InteractionResult result = ComponentViewer.dispatchEventWithResultSafely(
             dispatcher -> dispatcher.invokeMouseScrollEvent(xOffset, yOffset)
-        ).orElse(InteractionResult.PASS);
+        ).orElse(PASS);
 
-        if (result == InteractionResult.SUCCESS) {
+        if (result == SUCCESS) {
+            minecraftClient.setLastInputType(InputType.MOUSE);
             minecraftClient.getFramerateLimitTracker().onInputReceived();
             callback.cancel();
         }
     }
+
 }

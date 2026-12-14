@@ -28,11 +28,15 @@
         {
             "config": "componentviewer-common.mixins.json",
             "environment": "client"
+        },
+        {
+            "config": "componentviewer-fabric.mixins.json",
+            "environment": "client"
         }
     ],
     "depends": {
-        "fabric-api": ">=0.160.5",
-        "fabricloader": ">=0.19.3",
-        "minecraft": "~26.3"
+        "fabric-api": ">=0.169.0",
+        "fabricloader": ">=0.20.0",
+        "minecraft": "~26.4"
     }
 }

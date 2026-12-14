@@ -1,0 +1,14 @@
+{
+    "required": true,
+    "package": "dev.fixyl.componentviewer.mixin",
+    "compatibilityLevel": "JAVA_25",
+    "client": [
+        "NeoForgeTooltipMixin"
+    ],
+    "injectors": {
+        "defaultRequire": 1
+    },
+    "overwrites": {
+        "requireAnnotations": true
+    }
+}

@@ -16,7 +16,9 @@ import dev.fixyl.componentviewer.config.enums.TooltipComponents;
 import dev.fixyl.componentviewer.config.enums.TooltipDisplay;
 import dev.fixyl.componentviewer.config.enums.TooltipInjectMethod;
 import dev.fixyl.componentviewer.config.enums.TooltipPurpose;
+import dev.fixyl.componentviewer.control.Selection.CycleType;
 import dev.fixyl.componentviewer.control.keyboard.Clipboard;
+import dev.fixyl.componentviewer.control.keyboard.Keyboard.Action;
 import dev.fixyl.componentviewer.formatting.Formatter;
 import dev.fixyl.componentviewer.formatting.JsonFormatter;
 import dev.fixyl.componentviewer.formatting.ObjectFormatter;
@@ -81,9 +83,9 @@ public final class ControlFlow {
         this.renderTick++;
     }
 
-    public void onTooltip(ItemStack itemStack, Tooltip tooltip) {
+    public InteractionResult onTooltip(ItemStack itemStack, TooltipLines tooltip) {
         if (itemStack == null || this.disablableMod.isModDisabled()) {
-            return;
+            return InteractionResult.PASS;
         }
 
         TooltipComponents tooltipComponents = this.configs.tooltipComponents.getValue();
@@ -112,11 +114,12 @@ public final class ControlFlow {
 
         this.lastTimeItemStackHovered = this.renderTick;
 
+        // TODO: Move up (maybe?)
         this.isTooltipShown = this.shouldDisplayTooltip();
         if (this.isTooltipShown) {
             this.lastTimeTooltipShown = this.renderTick;
         } else {
-            return;
+            return InteractionResult.PASS;
         }
 
         if (this.configs.tooltipInjectMethod.getValue() == TooltipInjectMethod.REPLACE) {
@@ -130,13 +133,8 @@ public final class ControlFlow {
         } else {
             this.handleItemStackPurpose(tooltip);
         }
-    }
 
-    public InteractionResult onBundleTooltipImage() {
-        return this.isTooltipShown()
-            && this.configs.tooltipInjectMethod.getValue() == TooltipInjectMethod.REPLACE
-            ? InteractionResult.SUCCESS
-            : InteractionResult.PASS;
+        return InteractionResult.SUCCESS;
     }
 
     public InteractionResult onMouseScroll(double scrollDistance) {
@@ -155,12 +153,21 @@ public final class ControlFlow {
         return InteractionResult.PASS;
     }
 
-    public void onCycleComponent(Selection.CycleType cycleType) {
-        if (this.isComponentSelectionShown()) {
-            this.hoveredItemStack.getComponentSelection().ifPresent(selection ->
-                selection.updateByCycling(cycleType)
-            );
+    public InteractionResult onCycleComponentKey(CycleType cycleType, Action action) {
+        if (!isComponentSelectionShown()) {
+            return InteractionResult.PASS;
         }
+
+        Optional<Selection> optionalSelection = hoveredItemStack.getComponentSelection();
+        if (optionalSelection.isEmpty()) {
+            return InteractionResult.PASS;
+        }
+
+        if (action.isDown()) {
+            optionalSelection.orElseThrow().updateByCycling(cycleType);
+        }
+
+        return InteractionResult.SUCCESS;
     }
 
     public void onCopyAction() {
@@ -230,7 +237,7 @@ public final class ControlFlow {
         });
     }
 
-    private void handleComponentPurpose(Tooltip tooltip) {
+    private void handleComponentPurpose(TooltipLines tooltip) {
         boolean showComponentValues = this.configs.tooltipComponentValues.getBooleanValue();
 
         tooltip.addComponentSelection(
@@ -253,7 +260,7 @@ public final class ControlFlow {
         );
     }
 
-    private void handleItemStackPurpose(Tooltip tooltip) {
+    private void handleItemStackPurpose(TooltipLines tooltip) {
         tooltip.addItemStack(
             this.hoveredItemStack.getItemStack(),
             this.getTooltipFormatter(),
@@ -326,4 +333,5 @@ public final class ControlFlow {
             case PLAYER -> this.minecraftClient.getGameProfile().name();
         };
     }
+
 }

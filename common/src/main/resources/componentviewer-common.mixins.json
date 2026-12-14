@@ -4,13 +4,9 @@
     "compatibilityLevel": "JAVA_25",
     "client": [
         "MinecraftMixin",
-        "ScreenMixin",
-        "CreativeModeInventoryScreenMixin",
-        "RecipeButtonMixin",
         "KeyboardHandlerMixin",
         "MouseHandlerMixin",
-        "ToastManagerMixin",
-        "BundleItemMixin"
+        "ToastManagerMixin"
     ],
     "injectors": {
         "defaultRequire": 1

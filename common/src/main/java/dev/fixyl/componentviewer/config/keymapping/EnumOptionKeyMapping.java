@@ -76,8 +76,9 @@ public class EnumOptionKeyMapping<E extends Enum<E> & OptionEnum> extends Advanc
      * @param key the key to check for
      */
     public void cycleEnumIfKeyMatches(Key key) {
-        if (this.matchesKey(key)) {
+        if (this.matches(key)) {
             this.cycleEnum();
         }
     }
+
 }
